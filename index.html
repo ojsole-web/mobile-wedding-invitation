@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리의 특별한 날</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- 1. 카카오 지도 SDK 로드 -->
+    <!-- !!! 중요: "YOUR_KAKAO_APP_KEY" 부분에 발급받은 JavaScript 키를 꼭 입력해주세요 !!! -->
+    <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_KAKAO_APP_KEY"></script>
+    
+    <style>
+        body {
+            font-family: 'Nanum Myeongjo', serif;
+            background-color: #FDFBF8; /* 따뜻한 베이지 */
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+
+            /* 텍스트 드래그 선택 방지 */
+            -webkit-user-select: none; /* Safari */
+            -moz-user-select: none;    /* Firefox */
+            -ms-user-select: none;     /* IE/Edge */
+            user-select: none;         /* Standard */
+        }
+
+        #petal-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 2. 인쇄 (및 PDF 저장) 방지 */
+        @media print {
+            body {
+                display: none !important;
+                visibility: hidden !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+    <canvas id="petal-canvas"></canvas>
+
+    <button id="music-toggle" class="fixed bottom-5 right-5 z-50 p-3 bg-white/70 backdrop-blur-sm rounded-full shadow-lg text-gray-700 hover:bg-white transition-all duration-300">
+        <i id="icon-play" data-lucide="volume-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        <i id="icon-pause" data-lucide="volume-x" class="w-5 h-5 sm:w-6 sm:h-6 hidden"></i>
+    </button>
+
+    <header class="fixed top-0 w-full z-10 bg-white/80 backdrop-blur-sm shadow-md">
+        <nav class="max-w-4xl mx-auto flex justify-center items-center p-3 sm:p-4 space-x-4 sm:space-x-6 md:space-x-10">
+            <a href="#home" class="text-xs sm:text-sm md:text-base text-gray-700 hover:text-black transition">홈</a>
+            <a href="#story" class="text-xs sm:text-sm md:text-base text-gray-700 hover:text-black transition">우리의 이야기</a>
+            <a href="#gallery" class="text-xs sm:text-sm md:text-base text-gray-700 hover:text-black transition">갤러리</a>
+            <a href="#location" class="text-xs sm:text-sm md:text-base text-gray-700 hover:text-black transition">오시는 길</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="h-screen flex items-center justify-center text-center bg-cover bg-center px-4" style="background-image: url('https://placehold.co/1200x800/EBE3D5/776B5D?text=Main+Image')">
+            <div class="bg-black/30 p-6 sm:p-8 md:p-12 rounded-lg backdrop-blur-sm">
+                <h1 class="text-3xl sm:text-4xl md:text-6xl font-bold text-white tracking-widest">민준 & 서연</h1>
+                <p class="text-base sm:text-lg md:text-2xl text-white mt-3 sm:mt-4">2025. 10. 25. 토요일 오후 2시</p>
+                <p class="text-sm sm:text-base md:text-xl text-white mt-2">발리에서 만나요</p>
+            </div>
+        </section>
+
+        <section id="story" class="py-16 md:py-24 px-4 sm:px-6">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-8 tracking-wide">우리의 이야기</h2>
+                <p class="text-sm sm:text-base md:text-lg leading-relaxed sm:leading-loose text-gray-700">
+                    이곳에 두 분의 아름다운 이야기를 자유롭게 적어주세요.
+                    <br><br>
+                    어떻게 만났는지, 함께한 추억, 그리고 서로에게 어떤 의미인지.
+                    손님들이 두 분을 더 잘 알 수 있도록 소개하는 공간입니다.
+                    잔잔한 바람이 부는 날, 저희의 첫 만남이 시작되었습니다.
+                </p>
+            </div>
+        </section>
+
+        <section id="gallery" class="py-16 md:py-24 px-4 sm:px-6 bg-white/50">
+            <div class="max-w-5xl mx-auto text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-8 md:mb-12 tracking-wide">갤러리</h2>
+                <div class="inline-grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
+                    <img src="https://placehold.co/400x400/D0E7D2/618264?text=Photo+1" alt="갤러리 이미지 1" class="rounded-lg shadow-md aspect-square object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/400x400/F9F3CC/8D7B68?text=Photo+2" alt="갤러리 이미지 2" class="rounded-lg shadow-md aspect-square object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/400x400/EADBC8/A0937D?text=Photo+3" alt="갤러리 이미지 3" class="rounded-lg shadow-md aspect-square object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/400x400/DAC0A3/BFB29E?text=Photo+4" alt="갤러리 이미지 4" class="rounded-lg shadow-md aspect-square object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/400x400/F7EFE5/C3B091?text=Photo+5" alt="갤러리 이미지 5" class="rounded-lg shadow-md aspect-square object-cover col-span-2 hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/400x400/EBE3D5/776B5D?text=Photo+6" alt="갤러리 이미지 6" class="rounded-lg shadow-md aspect-square object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="https://placehold.co/400x400/B0D9B1/618264?text=Photo+7" alt="갤러리 이미지 7" class="rounded-lg shadow-md aspect-square object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. '오시는 길' 섹션 수정 -->
+        <section id="location" class="py-16 md:py-24 px-4 sm:px-6">
+            <div class="max-w-3xl mx-auto text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-8 tracking-wide">오시는 길</h2>
+                <p class="text-base sm:text-lg text-gray-700 font-bold">발리 채플 웨딩홀</p>
+                <p class="text-sm sm:text-base text-gray-600 mt-2">상세 주소와 연락처를 이곳에 적어주세요.</p>
+                
+                <!-- 카카오 지도가 표시될 컨테이너 -->
+                <div id="map" class="mt-8 border rounded-lg shadow-md overflow-hidden w-full h-64 sm:h-80 md:h-96">
+                    <!-- API 키가 없거나 로딩 중일 때 표시될 메시지 -->
+                    <div class="flex items-center justify-center h-full bg-gray-100 text-gray-500 p-4">
+                        카카오 지도 API 키를 입력하면<br>여기에 지도가 표시됩니다.
+                    </div>
+                </div>
+
+                <!-- 카카오맵 길찾기 버튼 -->
+                <a href="https://map.kakao.com/link/search/발리 채플 웨딩홀" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 px-6 py-3 bg-yellow-400 text-black font-bold rounded-lg shadow-md hover:bg-yellow-500 transition-colors duration-300">
+                    카카오맵으로 길찾기
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 md:py-12 text-center">
+        <p class="text-sm">Made with ❤️</p>
+    </footer>
+
+    <script>
+        // 1. 아이콘 생성
+        lucide.createIcons();
+
+        // 2. 오른쪽 마우스 클릭 및 복사 방지
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            // (Ctrl+C or Cmd+C) and (Ctrl+X or Cmd+X)
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'x')) {
+                e.preventDefault();
+            }
+        });
+
+
+        // 3. 음악 재생 관련
+        const musicToggle = document.getElementById('music-toggle');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        let musicPlaying = false;
+        let userInteracted = false; 
+
+        const synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle8" },
+            envelope: {
+                attack: 0.02,
+                decay: 0.1,
+                sustain: 0.3,
+                release: 1
+            }
+        }).toDestination();
+        synth.volume.value = -12; 
+
+        const chords = [
+            { time: "0:0", notes: ["C4", "E4", "G4"] },
+            { time: "1:0", notes: ["G3", "B3", "D4"] },
+            { time: "2:0", notes: ["A3", "C4", "E4"] },
+            { time: "3:0", notes: ["F3", "A3", "C4"] }
+        ];
+
+        const part = new Tone.Part((time, chord) => {
+            synth.triggerAttackRelease(chord.notes, "1n", time);
+        }, chords).start(0);
+        part.loop = true; 
+        part.loopEnd = "4m"; 
+        Tone.Transport.bpm.value = 70;
+
+        async function toggleMusic() {
+            if (!userInteracted) {
+                await Tone.start();
+                userInteracted = true;
+                console.log("Audio Context started");
+            }
+
+            if (musicPlaying) {
+                Tone.Transport.pause();
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+            } else {
+                Tone.Transport.start();
+                iconPlay.classList.add('hidden');
+                iconPause.classList.remove('hidden');
+            }
+            musicPlaying = !musicPlaying;
+        }
+
+        musicToggle.addEventListener('click', toggleMusic);
+
+        
+        // 4. Kakao Map 초기화
+        // !!! 중요 !!!: 'YOUR_KAKAO_APP_KEY' 부분에 카카오 개발자 사이트에서 발급받은 JavaScript 키를 입력해야 합니다.
+        // 키 발급: https://developers.kakao.com/
+        const KAKAO_APP_KEY = "YOUR_KAKAO_APP_KEY"; // <--- 여기에 실제 키를 입력하세요.
+
+        if (typeof kakao !== "undefined" && KAKAO_APP_KEY !== "YOUR_KAKAO_APP_KEY") {
+            kakao.maps.load(function() {
+                var mapContainer = document.getElementById('map');
+                
+                // 실제 웨딩홀의 위도와 경도로 변경해주세요.
+                // 여기서는 '발리(인도네시아)'의 임시 좌표를 사용합니다.
+                var centerPosition = new kakao.maps.LatLng(-8.409518, 115.188919);
+                
+                var mapOption = { 
+                    center: centerPosition, 
+                    level: 10 // 지도의 확대 레벨
+                };
+
+                // 지도 컨테이너의 기본 메시지 제거 (지도가 성공적으로 로드될 것이므로)
+                mapContainer.innerHTML = '';
+
+                var map = new kakao.maps.Map(mapContainer, mapOption); 
+
+                // 마커를 표시할 위치
+                var markerPosition  = centerPosition; 
+                var marker = new kakao.maps.Marker({
+                    position: markerPosition
+                });
+                marker.setMap(map);
+
+            });
+        } else if (KAKAO_APP_KEY === "YOUR_KAKAO_APP_KEY") {
+            console.warn("Kakao Maps API 키가 설정되지 않았습니다. [YOUR_KAKAO_APP_KEY]를 실제 키로 변경하세요.");
+        } else {
+            console.error("Kakao Maps SDK를 불러오지 못했습니다.");
+            document.getElementById('map').innerHTML = '<div class="flex items-center justify-center h-full bg-gray-100 text-gray-500 p-4">지도를 불러오는 데 실패했습니다.</div>';
+        }
+
+        
+        // 5. 꽃잎 효과 (Canvas) 설정 - 초록/노랑
+        const canvas = document.getElementById('petal-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        function setCanvasSize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        setCanvasSize();
+
+        // 초록/노랑 꽃잎 색상 팔레트
+        const springPetalColors = [
+            "144, 238, 144", // 연한 초록 (LightGreen)
+            "173, 216, 230", // 연한 하늘색 (LightBlue) - 봄 하늘빛
+            "255, 255, 224", // 연한 노랑 (LightYellow)
+            "255, 250, 205", // 레몬 쉬폰 (LemonChiffon)
+            "240, 255, 240", // 허니듀 (Honeydew - 아주 연한 녹색)
+            "245, 245, 220"  // 베이지 (Beige)
+        ];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height * 2 - canvas.height; 
+                this.size = Math.random() * 8 + 4; 
+                this.speedY = Math.random() * 1.5 + 0.8; 
+                this.speedX = (Math.random() * 2 - 1) * 0.8; 
+                this.opacity = Math.random() * 0.6 + 0.4; 
+                
+                const colorRgb = springPetalColors[Math.floor(Math.random() * springPetalColors.length)];
+                this.color = `rgba(${colorRgb}, ${this.opacity})`; 
+
+                this.rotation = Math.random() * Math.PI * 2; 
+                this.rotationSpeed = (Math.random() * 0.05 - 0.025); 
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.cos(this.y * 0.01) * 0.5; 
+                this.rotation += this.rotationSpeed; 
+
+                if (this.y > canvas.height + this.size) {
+                    this.y = -this.size;
+                    this.x = Math.random() * canvas.width;
+                    this.opacity = Math.random() * 0.6 + 0.4; 
+                    const colorRgb = springPetalColors[Math.floor(Math.random() * springPetalColors.length)];
+                    this.color = `rgba(${colorRgb}, ${this.opacity})`; 
+                    this.rotation = Math.random() * Math.PI * 2;
+                }
+                if (this.x > canvas.width + this.size) this.x = -this.size;
+                if (this.x < -this.size) this.x = canvas.width + this.size;
+            }
+
+            draw() {
+                ctx.save(); 
+                ctx.translate(this.x, this.y); 
+                ctx.rotate(this.rotation); 
+
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, this.size * 0.7, this.size * 0.4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.restore(); 
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = Math.floor((canvas.width * canvas.height) / (window.innerWidth < 768 ? 8000 : 6000));
+            if (numberOfParticles > 200) numberOfParticles = 200; 
+            
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles); 
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            setCanvasSize();
+            initParticles();
+        });
+
+    </script>
+
+</body>
+</html>
+
